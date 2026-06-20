@@ -66,15 +66,23 @@ Before creating any task or draft:
 
 ## My Task Types
 
-**This section is yours to customize.** Replace the examples below with your own task types and destinations. The framework above stays the same — only this section changes per user.
+**Fill this section in before your first run.** The framework reads your rules here — it does not assume anything about how you work.
+
+Define each task type using this format:
 
 ```
-(a) write-content  → Notion draft queue  (I want to write about this angle)
-(b) experiment     → Linear issue        (I want to test or try this)
-(c) implement      → Linear issue        (I want to build or apply this to my workflow)
+[letter]. [type name]
+   When: [what kind of content triggers this type]
+   Action: [what you want to do with it]
+   Destination: [where it goes — your task tool, your notes app, wherever]
 ```
 
-Add, remove, or rename types to match how you actually work.
+Leave this blank and the workflow will stop at every DO item and ask you to define a type on the spot. Fill it in once, and it will use your rules automatically from then on.
+
+---
+
+<!-- YOUR TASK TYPES GO HERE -->
+
 
 ---
 
