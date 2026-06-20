@@ -67,7 +67,7 @@ If the reply is not a recognized option key, ask once more, then fall back to te
 
 See the `connectors/` folder for setup guides: Telegram, Discord, Lark.
 
-### 7. For DO — present to the human
+### 6. For DO — present to the human
 
 Do not route automatically. Output this block and wait for the human to respond:
 
@@ -85,13 +85,13 @@ What would you like to do with this?
 
 After the human picks, route to the corresponding destination defined in their task types.
 
-### 8. Check for duplicates before routing DO items
+### 7. Check for duplicates before routing DO items
 
 Before creating any task or draft:
 - Search the destination for existing items on the same topic
 - If a close match exists: say so and ask the human whether to proceed or merge
 
-### 9. SKIP
+### 8. SKIP
 
 Call `move_flame_to_ash` and log the item as discarded.
 

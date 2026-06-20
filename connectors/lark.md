@@ -1,5 +1,7 @@
 # Lark (飞书) Connector
 
+> **Note:** This is a design guide. Tool names, env var keys, and package availability change — verify against the current npm package docs before wiring up. The interface spec (Send / Wait / Return) is what matters; the implementation details below are illustrative.
+
 Send DO item summaries to a Lark bot and reply in-app to route them. Works well for teams using Lark as their primary communication tool.
 
 ## What you need

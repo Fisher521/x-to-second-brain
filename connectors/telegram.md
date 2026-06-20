@@ -1,5 +1,7 @@
 # Telegram Connector
 
+> **Note:** This is a design guide. Tool names, env var keys, and package availability change — verify against the current npm package docs before wiring up. The interface spec (Send / Wait / Return) is what matters; the implementation details below are illustrative.
+
 Triage your DO items from your phone via a Telegram bot. Claude sends the item summary to your chat, waits for your reply, and routes accordingly.
 
 ## What you need

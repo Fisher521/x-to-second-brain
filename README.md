@@ -66,15 +66,18 @@ This tool is a framework. Every layer is swappable.
    cd x-to-second-brain
    ```
 
-2. Copy the MCP config template and fill in your tokens:
+2. Get your tokens first:
+   - **Burn MCP token**: Burn 451 → Settings → MCP Server
+   - **Linear API key**: linear.app/settings/api → Personal API keys
+   - **Notion token**: notion.so/my-integrations → create integration → copy secret
+
+3. Copy the MCP config template and fill in your tokens:
    ```bash
    cp mcp-config-template.json .claude.json
    # Edit .claude.json — replace all YOUR_*_HERE placeholders
    ```
 
-3. Open `CLAUDE.md` and fill in your **My Task Types** section. This tells the workflow what options to show you when a DO item is found. See the example format inside.
-
-4. Get your capture layer token (e.g. Burn MCP token from Burn 451 → Settings → MCP Server).
+4. Open `CLAUDE.md` and fill in your **My Task Types** section. This tells the workflow what options to show you when a DO item is found. See the example format inside.
 
 5. Open Claude Code in this directory:
    ```bash

@@ -29,8 +29,8 @@ WHY THIS IS A DO: Strong angle for an article about why most PKM tools skip the 
 CONFIDENCE: high
 
 What would you like to do with this?
-a. write-content → Notion draft queue
-b. experiment → Linear issue
+a. x-content → Notion content draft queue
+b. try-it → Linear issue (experiment)
 ──────────────────────────────────────
 ```
 
@@ -59,8 +59,8 @@ WHY THIS IS A DO: Specific CLAUDE.md pattern to implement — add session checkp
 CONFIDENCE: medium (could also be write-content)
 
 What would you like to do with this?
-a. write-content → Notion draft queue
-b. experiment → Linear issue
+a. x-content → Notion content draft queue
+b. try-it → Linear issue (experiment)
 ──────────────────────────────────────
 ```
 
@@ -92,7 +92,7 @@ Run complete: 3 items
   DO:   2 — presented above, routed after human input
   SAVE: 1 — auto-routed to vault
   SKIP: 0
-  Low confidence: 1 — Item 2 (medium; flagged in output)
+  Low confidence: 0
 ```
 
 ---
