@@ -1,64 +1,71 @@
 # Classification Prompt
 
-Use this prompt with any LLM to classify a saved article or bookmark. It is deliberately LLM-agnostic — it works with Claude, GPT-4, Gemini, or any instruction-following model.
+Use this prompt with any LLM to classify a saved article or bookmark using the DO / SAVE / SKIP model. It is LLM-agnostic — it works with Claude, GPT-4, Gemini, or any instruction-following model.
 
-This is the same logic used in the CLAUDE.md workflow, extracted so you can use it outside Claude Code (e.g. in a script, an Obsidian plugin, or a custom automation).
+This is the same DO/SAVE/SKIP logic used in `CLAUDE.md`, extracted for use outside Claude Code (e.g. in a script, an n8n workflow, or a custom automation).
 
 ---
 
 ## Prompt
 
 ```
-You are classifying a saved article to route it into the right workflow.
+You are triaging a saved article. Classify it as DO, SAVE, or SKIP.
 
 Article title: {title}
-Article summary or content: {content}
+Article content or summary: {content}
 Source: {source}
 Saved on: {date}
 
-Classify this as exactly one of:
+Definitions:
 
-TASK — There is a specific action to take based on this. A clear next step exists. The value is in doing something, not in knowing something.
+DO — All three must be true:
+  1. There is a concrete next step (specific enough to put on a task list today)
+  2. It is personally relevant to the user's current work or goals
+  3. It is bounded — something that could realistically be done this week
 
-CONTENT — This contains a perspective, method, or angle worth turning into an article, post, or thread. I have something to add to it.
+SAVE — Worth keeping for reference, ideas, or future use. No clear, bounded action right now.
+  Default to SAVE when uncertain between DO and SAVE.
 
-VAULT — This is reference knowledge worth keeping permanently. No immediate action. The value is in being able to find it later.
-
-SKIP — This is not useful. It's noise, a hot take with no substance, or already handled. Do not route.
-
-Tiebreakers:
-- Uncertain between TASK and CONTENT: prefer CONTENT
-- Uncertain between CONTENT and VAULT: prefer VAULT
+SKIP — Noise. Promotional, shallow, a hot take with no substance, or already known well.
 
 Output this exact format, nothing else:
 
-classification: [TASK|CONTENT|VAULT|SKIP]
+classification: [DO|SAVE|SKIP]
 confidence: [high|medium|low]
-reason: [one sentence, specific to the content — do not write generic phrases like "this is interesting"]
-suggested_action: [one concrete next step, e.g. "Create Linear issue: add session memory pattern to CLAUDE.md" or "Draft post: why most PKM tools skip the routing step"]
+reason: [one sentence, specific to the content — not generic phrases like "this is interesting"]
+if DO, suggested_action: [one concrete next step specific enough to act on today]
 ```
 
 ---
 
 ## Notes on using this prompt
 
-**On `{content}`:** You don't need the full article. The first 500 words, or a summary, is enough. If you only have a title and URL, include both and note that content is unavailable — the LLM will lower its confidence accordingly.
+**On `{content}`:** The first 500 words is enough. If you only have a title and URL, include both and note that content is unavailable — confidence will be lower.
 
-**On `confidence`:** Treat `low` confidence items as requiring human review before acting. Do not auto-route them.
+**On `confidence: low`:** Do not auto-route low-confidence items. Flag them for human review.
 
-**On `suggested_action`:** This is the most important output field. A good suggested action is specific enough that you can act on it immediately without re-reading the article. If the LLM writes something vague like "read this later," the classification is probably wrong.
+**On `suggested_action`:** Only relevant for DO. Should be specific enough to act on without re-reading the article. If the LLM writes something vague like "look into this," the DO classification is probably wrong — reclassify as SAVE.
 
-**On batch processing:** If you're classifying more than 10 items at once, split into batches of 5. Large batches cause the model to anchor on early items when classifying later ones.
+**On batch processing:** Split batches of more than 10 items into groups of 5. Large batches cause anchoring bias.
 
 ---
 
-## Example output
+## Example output (DO)
 
 ```
-classification: CONTENT
+classification: DO
 confidence: high
-reason: The article presents a specific framework (Loop Engineering) that maps directly onto the build-measure-improve cycle I'm already writing about.
-suggested_action: Draft post: "Loop Engineering is the missing layer in most second-brain setups" — use the three-step loop diagram as the hook
+reason: The article describes a specific CLAUDE.md pattern for session memory that directly applies to my current setup.
+if DO, suggested_action: Add the "persistent context" pattern from this article to my CLAUDE.md under Session Continuity
+```
+
+## Example output (SAVE)
+
+```
+classification: SAVE
+confidence: high
+reason: Useful PKM framework reference, but no specific action for current projects.
+if DO, suggested_action: n/a
 ```
 
 ---
@@ -67,7 +74,7 @@ suggested_action: Draft post: "Loop Engineering is the missing layer in most sec
 
 | Variable | What to put here |
 |----------|-----------------|
-| `{title}` | The article or bookmark title |
+| `{title}` | Article or bookmark title |
 | `{content}` | Full text, summary, or first 500 words |
 | `{source}` | URL, platform name, or author handle |
-| `{date}` | When you saved it (ISO format preferred: `2026-06-20`) |
+| `{date}` | When it was saved (ISO format: `2026-06-20`) |
