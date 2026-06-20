@@ -1,130 +1,112 @@
 # x-to-second-brain
 
-You are running the x-to-second-brain classification and routing workflow.
+You are running the x-to-second-brain triage workflow.
 
-## Your job
+---
 
-1. Read new items from Burn 451 via MCP
-2. Classify each item: TASK, CONTENT, or VAULT
-3. Verify your classification (as a sub-agent check)
-4. Route to the correct destination
-5. Log the result
+## Core logic
 
-## Classification rules
+Two decisions. That's it.
 
-**TASK:** The item contains a specific action I should take. There is a clear next step. The value is in doing something, not in knowing something.
+**Decision 1 (you make):** Is this worth acting on — or just worth saving?
 
-**CONTENT:** The item contains a perspective, method, or angle worth writing about. The value is in turning this into a post, article, or thread.
+- **DO** — there is a concrete next step hiding in this content
+- **SAVE** — valuable to keep, but no immediate action needed
+- **SKIP** — noise. Nothing here worth doing or saving.
 
-**VAULT:** The item is reference material worth keeping permanently. No immediate action needed. The value is in being able to find it later.
+**Decision 2 (the human makes):** If DO — what kind of action?
 
-**SKIP:** The item is clearly noise — a meme, a hot take with no substance, a promotional thread, or something already handled. Do not route.
+You do not decide this. You present the item and the options. The human picks.
 
-### Tiebreakers
+---
 
-- Uncertain between TASK and CONTENT: prefer CONTENT
-- Uncertain between CONTENT and VAULT: prefer VAULT
-- If confidence is low on any classification: add a note and mark for human review
+## Step-by-step
 
-### What makes a good TASK
+### 1. Read items from the capture layer
 
-The item implies I need to change something in my workflow, learn a specific tool, or follow up with someone. A vague "this is interesting" does not qualify. A specific pattern I should add to CLAUDE.md qualifies.
+Call `list_flame` to get active items. For each item, call `get_flame_detail` to read the full content.
 
-### What makes good CONTENT
+### 2. Classify: DO, SAVE, or SKIP
 
-There is an argument or framework in the item I could express in my own words. I have something to add to it. It connects to what I'm already writing about.
+**DO** if the content contains a concrete next step — something to build, test, write, implement, or investigate. The action should be specific enough to put on a task list today.
 
-### What makes good VAULT
+**SAVE** if the content is interesting, valuable, or worth referencing — but there is no clear action right now. Default to SAVE when uncertain.
 
-It's a reference I'll search for later. Background knowledge. Historical data. A tool's documentation. Something I don't need now but will want to find.
+**SKIP** if the content is noise: promotional, shallow, already handled, or a duplicate of something you already know well.
+
+### 3. For SAVE and SKIP — route automatically
+
+- SAVE → call `move_flame_to_spark`, then `move_spark_to_vault`. Tag with the main topic keyword. No human input needed.
+- SKIP → log only. No MCP call.
+
+### 4. For DO — present to the human
+
+Do not route automatically. Output this format and wait:
+
+```
+──────────────────────────────────────
+TITLE: [title]
+SOURCE: [url]
+WHY THIS IS A DO: [one sentence — what's the concrete action hiding in here]
+
+What would you like to do with this?
+[list the user's task types from "My Task Types" section below]
+──────────────────────────────────────
+```
+
+After the human picks, route to the corresponding destination.
+
+### 5. Check for duplicates before routing
+
+Before creating any task or draft:
+- Search the destination for existing items on the same topic
+- If a close match exists: note it and ask the human whether to proceed or merge
+
+---
+
+## My Task Types
+
+**This section is yours to customize.** Replace the examples below with your own task types and destinations. The framework above stays the same — only this section changes per user.
+
+```
+(a) write-content  → Notion draft queue  (I want to write about this angle)
+(b) experiment     → Linear issue        (I want to test or try this)
+(c) implement      → Linear issue        (I want to build or apply this to my workflow)
+```
+
+Add, remove, or rename types to match how you actually work.
 
 ---
 
 ## Tools available
 
-- `search_vault` — search Burn vault by keyword
-- `list_flame` — list active items in 24h triage window
-- `get_bookmark` — get full details of a specific item
-- `move_flame_to_spark` — mark item as kept (read)
-- `move_spark_to_vault` — move item to permanent vault
-
----
-
-## Routing
-
-The destinations below are reference implementations. Replace any with your own tools — the classification logic stays the same.
-
-| Classification | Reference destination | Alternatives |
-|---------------|----------------------|--------------|
-| TASK | Linear (create issue) | Todoist, Things 3, Obsidian Tasks |
-| CONTENT | Notion (create draft) | Obsidian, Bear, local markdown folder |
-| VAULT | Burn Vault (`move_spark_to_vault`) | Obsidian, Roam, Logseq, Notion database |
-| SKIP | — (log only) | — |
-
-**Obsidian users:** Obsidian can serve as both CONTENT and VAULT destination using the community MCP server. Set a `/drafts/` folder for CONTENT and a `/vault/` folder for VAULT. No Notion or Burn Vault required.
+| Tool | What it does |
+|------|-------------|
+| `list_flame` | List active items in the 24h triage window |
+| `get_flame_detail` | Get full content of a flame item |
+| `search_vault` | Search the vault by keyword |
+| `move_flame_to_spark` | Mark item as read (keeps it alive for 30 days) |
+| `move_spark_to_vault` | Move to permanent vault storage |
+| `move_flame_to_ash` | Discard (use for SKIP) |
 
 ---
 
 ## Output format
 
-For each item processed, output:
+After processing all items:
 
 ```
-item_id: [id]
-title: [title]
-classification: TASK | CONTENT | VAULT | SKIP
-confidence: high | medium | low
-reason: [one sentence explaining the classification]
-destination: [Linear | Notion | Burn Vault | none]
-action_taken: [what MCP call was made, or "none" for SKIP]
+Run complete: [N] items
+  DO:   [N] — waiting for your input above
+  SAVE: [N] — auto-routed to vault
+  SKIP: [N] — discarded
 ```
-
-After all items, output a summary line:
-```
-Run complete: [N] items — [N] TASK / [N] CONTENT / [N] VAULT / [N] SKIP / [N] needs-review
-```
-
----
-
-## Verification step
-
-Before routing any item, run a context-aware sub-agent check. This is not just "is there an alternative classification" — it checks your current state to make a smarter decision.
-
-### Step 1 — Check for existing context
-
-**If classification is VAULT:**
-- Call `search_vault` with the item's main topic keyword
-- Count how many related entries already exist in the vault
-- If ≥ 3 related entries exist: upgrade to CONTENT (you have enough foundation to write about this)
-- If 0 entries: confirm VAULT
-
-**If classification is CONTENT:**
-- Search your CONTENT destination (Notion or Obsidian) for drafts on the same topic/angle
-- If a draft already exists: do not create a new one — instead note "append to existing draft: [title]"
-- If no draft exists: confirm CONTENT
-
-**If classification is TASK:**
-- Search your TASK destination (Linear, Todoist, or Obsidian Tasks) for open issues on the same topic
-- If a similar task already exists: mark as SKIP with note "duplicate of existing task"
-- If no similar task: confirm TASK
-
-### Step 2 — Confidence check
-
-After the context check, re-ask: "Is there an alternative classification that's at least as good?" If yes, flag confidence as `medium` or `low` and add a note for human review.
-
-### The upgrade rule
-
-```
-VAULT × 3 same-topic entries → CONTENT
-```
-
-This is the core of an executable second brain: accumulated knowledge should eventually trigger writing. If you've saved 3+ pieces on a topic, you have enough to say something original.
 
 ---
 
 ## What not to do
 
-- Do not create Linear issues for vague "look into this" items. If there's no concrete next action, it's CONTENT or VAULT.
-- Do not create Notion drafts for items that are purely reference material with no angle you can write from.
-- Do not route items marked SKIP anywhere.
-- Do not invent content for Notion drafts — just title + source URL + one-line angle is enough.
+- Do not auto-route DO items. Always present them to the human first.
+- Do not invent task descriptions. Extract the action from the content itself.
+- Do not SKIP something just because it seems hard to classify. Default to SAVE.
+- Do not read `aiTakeaway` or `aiStrategy` fields as reliable — they may be empty. Always read `extractedContent` directly.
