@@ -13,39 +13,48 @@ You save things on X. They sit in a bookmark list you never open again. The cont
 ```
 X bookmark
     ↓
-Burn 451 (capture + 24h triage window)
+Capture layer  (Burn 451 / Readwise / anything with an MCP server)
     ↓
-Claude Code (reads via MCP)
+Claude Code reads via MCP
     ↓
 Classification: TASK / CONTENT / VAULT
     ↓
-Sub-agent verification
+Context-aware verification  (checks your existing vault, drafts, task queue)
     ↓
-Route: Linear | Notion | Burn Vault
+Route to your tools  (swap in whatever you already use)
 ```
 
 **Step by step:**
 
 1. You save a bookmark on X as usual
-2. Burn 451 captures it via their browser extension and holds it in the 24h triage window (Flame)
+2. Your capture layer holds it in a triage window
 3. You run this Claude Code workflow (or schedule it)
-4. Claude reads each item in Flame via the Burn MCP server
-5. Each item is classified as TASK, CONTENT, or VAULT (with a sub-agent verification pass)
-6. The item is routed: tasks go to Linear, content angles go to a Notion draft queue, reference material goes to Burn Vault
+4. Claude reads each item via MCP and classifies it as TASK, CONTENT, or VAULT
+5. The verification step checks your **current state** before routing:
+   - Already have 3+ vault entries on this topic? → upgrades to CONTENT (you have enough foundation to write about it)
+   - Similar task already open in your task tool? → skips to avoid duplicates
+   - Draft already exists in Notion / Obsidian? → appends instead of creating a new one
+6. Item is routed to the right destination
 
-**Alternative capture layer:** If you use Readwise Reader instead of Burn 451, you can swap in the [Readwise MCP server](https://github.com/readwiseio/readwise-mcp) — the classification prompt and routing logic work the same way.
+This context-aware verification is what separates an *executable* second brain from a bucket.
 
 ---
 
 ## What you need
 
-- **Burn 451 account** (free tier works) — [burn451.cloud](https://burn451.cloud?ref=x-to-second-brain)
-- **Burn MCP server** — `npx burn-mcp-server` (or Readwise MCP as alternative)
-- **Claude Code** with MCP configured (see `mcp-config-template.json`)
-- **Linear or Todoist** — for TASK routing (Linear recommended; Todoist MCP also works)
-- **Notion** — for CONTENT draft queue
+This tool is a framework. Every layer is swappable.
 
-You don't need all three routing destinations on day one. Start with one and add others as needed.
+| Layer | Reference implementation | Alternatives |
+|-------|--------------------------|--------------|
+| Capture | Burn 451 (`npx burn-mcp-server`) | Readwise Reader (Readwise MCP) |
+| TASK destination | Linear (Linear MCP) | Todoist, Things 3, Obsidian Tasks |
+| CONTENT destination | Notion (Notion MCP) | Obsidian `/drafts/`, Bear, local markdown |
+| VAULT destination | Burn Vault | Obsidian `/vault/`, Roam, Logseq |
+| Runner | Claude Code | Any LLM that supports MCP |
+
+**Obsidian users:** Obsidian can handle CONTENT and VAULT simultaneously. Use `/drafts/` for content queue and `/vault/` for permanent knowledge. No Notion or Burn Vault required — just the Obsidian community MCP server.
+
+You don't need all layers on day one. Start with capture + one destination and extend from there.
 
 ---
 

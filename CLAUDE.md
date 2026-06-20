@@ -52,12 +52,16 @@ It's a reference I'll search for later. Background knowledge. Historical data. A
 
 ## Routing
 
-| Classification | Destination | Action |
-|---------------|-------------|--------|
-| TASK | Linear | Create issue with article URL in description |
-| CONTENT | Notion | Create draft page in content queue database |
-| VAULT | Burn Vault | Call `move_spark_to_vault` with relevant tags |
-| SKIP | — | Log only, no MCP call |
+The destinations below are reference implementations. Replace any with your own tools — the classification logic stays the same.
+
+| Classification | Reference destination | Alternatives |
+|---------------|----------------------|--------------|
+| TASK | Linear (create issue) | Todoist, Things 3, Obsidian Tasks |
+| CONTENT | Notion (create draft) | Obsidian, Bear, local markdown folder |
+| VAULT | Burn Vault (`move_spark_to_vault`) | Obsidian, Roam, Logseq, Notion database |
+| SKIP | — (log only) | — |
+
+**Obsidian users:** Obsidian can serve as both CONTENT and VAULT destination using the community MCP server. Set a `/drafts/` folder for CONTENT and a `/vault/` folder for VAULT. No Notion or Burn Vault required.
 
 ---
 
@@ -84,7 +88,37 @@ Run complete: [N] items — [N] TASK / [N] CONTENT / [N] VAULT / [N] SKIP / [N] 
 
 ## Verification step
 
-Before routing any item, do a brief sub-agent check: re-read the item with the question "Is there an alternative classification that's at least as good?" If yes, flag confidence as `medium` or `low`. Do not skip this step.
+Before routing any item, run a context-aware sub-agent check. This is not just "is there an alternative classification" — it checks your current state to make a smarter decision.
+
+### Step 1 — Check for existing context
+
+**If classification is VAULT:**
+- Call `search_vault` with the item's main topic keyword
+- Count how many related entries already exist in the vault
+- If ≥ 3 related entries exist: upgrade to CONTENT (you have enough foundation to write about this)
+- If 0 entries: confirm VAULT
+
+**If classification is CONTENT:**
+- Search your CONTENT destination (Notion or Obsidian) for drafts on the same topic/angle
+- If a draft already exists: do not create a new one — instead note "append to existing draft: [title]"
+- If no draft exists: confirm CONTENT
+
+**If classification is TASK:**
+- Search your TASK destination (Linear, Todoist, or Obsidian Tasks) for open issues on the same topic
+- If a similar task already exists: mark as SKIP with note "duplicate of existing task"
+- If no similar task: confirm TASK
+
+### Step 2 — Confidence check
+
+After the context check, re-ask: "Is there an alternative classification that's at least as good?" If yes, flag confidence as `medium` or `low` and add a note for human review.
+
+### The upgrade rule
+
+```
+VAULT × 3 same-topic entries → CONTENT
+```
+
+This is the core of an executable second brain: accumulated knowledge should eventually trigger writing. If you've saved 3+ pieces on a topic, you have enough to say something original.
 
 ---
 
