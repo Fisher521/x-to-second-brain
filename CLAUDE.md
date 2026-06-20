@@ -51,7 +51,23 @@ For each item, output a confidence level: `high`, `medium`, or `low`. Low-confid
 - Tag with the main topic keyword
 - No human input needed for SAVE
 
-### 5. For DO — present to the human
+### 5. Notification connector (plug-in point)
+
+Before presenting a DO item, check whether a notification connector is configured in `.claude.json` under `mcpServers`.
+
+**Default (no connector):** print the summary block in the terminal and read the human's reply from stdin.
+
+**With a connector:** send the summary block via the connector instead — Telegram, Discord, Lark, or any other channel — then wait for the human's reply there. The connector must:
+
+1. **Send** — deliver the item summary + task type option keys to the user
+2. **Wait** — block until the user replies with a valid option key (one of the letters defined in "My Task Types")
+3. **Return** — pass that key back to this workflow so routing can proceed
+
+If the reply is not a recognized option key, ask once more, then fall back to terminal.
+
+See the `connectors/` folder for setup guides: Telegram, Discord, Lark.
+
+### 7. For DO — present to the human
 
 Do not route automatically. Output this block and wait for the human to respond:
 
@@ -69,13 +85,13 @@ What would you like to do with this?
 
 After the human picks, route to the corresponding destination defined in their task types.
 
-### 6. Check for duplicates before routing DO items
+### 8. Check for duplicates before routing DO items
 
 Before creating any task or draft:
 - Search the destination for existing items on the same topic
 - If a close match exists: say so and ask the human whether to proceed or merge
 
-### 7. SKIP
+### 9. SKIP
 
 Call `move_flame_to_ash` and log the item as discarded.
 
@@ -115,7 +131,17 @@ If this section is blank when you encounter a DO item: present the item, ask the
 
 ---
 
-<!-- YOUR TASK TYPES GO HERE -->
+a. x-content
+   When: the content contains a perspective, framework, or angle worth writing about or replying to on X
+   Action: create a draft with the source URL and one-line angle
+   Destination: Notion — content draft queue
+   How to route: create a Notion page with title, source URL, and suggested X angle
+
+b. try-it
+   When: the content describes a tool, method, or approach I want to test on my own work
+   Action: create a task with exactly what to try and what outcome I'm testing for
+   Destination: Linear — label: experiment
+   How to route: create a Linear issue with the specific experiment in the description
 
 ---
 

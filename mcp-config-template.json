@@ -12,6 +12,35 @@
     "The _setup_instructions key is non-standard and will be ignored by Claude Code.",
     "Remove it if your MCP client is strict about unknown keys."
   ],
+  "_notification_connector": {
+    "_setup": "Optional. Wire this to Telegram, Discord, or Lark (飞书) to triage DO items from your phone or asynchronously. Without this, Claude prints summaries in the terminal and waits for stdin input. See the connectors/ folder for setup guides for each platform.",
+    "_telegram_example": {
+      "command": "npx",
+      "args": ["-y", "telegram-bot-mcp"],
+      "env": {
+        "TELEGRAM_BOT_TOKEN": "YOUR_BOT_TOKEN_HERE",
+        "TELEGRAM_CHAT_ID": "YOUR_CHAT_ID_HERE"
+      }
+    },
+    "_discord_example": {
+      "command": "npx",
+      "args": ["-y", "discord-mcp"],
+      "env": {
+        "DISCORD_BOT_TOKEN": "YOUR_BOT_TOKEN_HERE",
+        "DISCORD_CHANNEL_ID": "YOUR_CHANNEL_ID_HERE"
+      }
+    },
+    "_lark_example": {
+      "command": "npx",
+      "args": ["-y", "lark-mcp"],
+      "env": {
+        "LARK_WEBHOOK_URL": "YOUR_WEBHOOK_URL_HERE",
+        "LARK_APP_ID": "YOUR_APP_ID_HERE",
+        "LARK_APP_SECRET": "YOUR_APP_SECRET_HERE"
+      }
+    },
+    "_note": "To activate: copy your chosen connector's block into mcpServers below (rename the key to e.g. 'telegram'), then fill in your credentials."
+  },
   "mcpServers": {
     "burn": {
       "command": "npx",

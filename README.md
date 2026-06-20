@@ -11,17 +11,17 @@ You save things on X. They sit in a bookmark list you never open again. The cont
 ## How it works
 
 ```
-X bookmark
-    ↓
 Capture layer  (Burn 451 / Readwise / anything with an MCP server)
     ↓
-Claude Code reads via MCP
+Claude reads + compresses (Skill)
     ↓
-DO / SAVE / SKIP
+Notification connector  ← pluggable: Terminal / Telegram / Discord / Lark
     ↓
-SAVE → auto-routes to vault
-DO   → presents to you with your task type options → you pick → routes
-SKIP → discarded
+You decide (one keypress or one reply)
+    ↓
+Claude routes (Sub-agent)
+    ↓
+Your destinations  (vault / Linear / Notion / …)
 ```
 
 **Step by step:**
@@ -48,6 +48,7 @@ This tool is a framework. Every layer is swappable.
 | Layer | Reference implementation | Alternatives |
 |-------|--------------------------|--------------|
 | Capture | Burn 451 (`npx burn-mcp-server`) | Readwise Reader (Readwise MCP) |
+| Notification | Terminal (default) | Telegram, Discord, Lark (飞书) |
 | Task destination | Linear (Linear MCP) | Todoist, Things 3, Obsidian Tasks |
 | Draft destination | Notion (Notion MCP) | Obsidian `/drafts/`, Bear, local markdown |
 | Vault destination | Burn Vault | Obsidian `/vault/`, Roam, Logseq |
@@ -97,6 +98,10 @@ This tool is a framework. Every layer is swappable.
 | `CLAUDE.md` | Workflow instructions — Claude reads this. Fill in "My Task Types" here. |
 | `classification-prompt.md` | Standalone DO/SAVE/SKIP prompt for use outside Claude Code |
 | `mcp-config-template.json` | MCP server configuration template |
+| `connectors/README.md` | Notification connector overview and interface spec |
+| `connectors/telegram.md` | Telegram setup guide |
+| `connectors/discord.md` | Discord setup guide |
+| `connectors/lark.md` | Lark (飞书) setup guide |
 | `example/example-run.md` | A realistic example of one workflow run |
 | `LICENSE` | MIT |
 | `.gitignore` | Keeps your real tokens out of git |
