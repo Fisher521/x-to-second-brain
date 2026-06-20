@@ -58,6 +58,6 @@ Reply with the single letter. Claude picks it up and routes.
 
 ## Async triage on mobile
 
-**OpenClaw + Telegram is one working setup for this.** OpenClaw runs the workflow in the background on your home machine, sends each DO item to your Telegram bot, and waits for your reply — no terminal open on your end. You triage from your phone as items come in, and Claude routes them to Linear or Notion in the background.
+**OpenClaw + Telegram is one possible setup pattern for this.** OpenClaw runs the workflow in the background on your home machine, sends each DO item to your Telegram bot, and waits for your reply — no terminal open on your end. You triage from your phone as items come in, and Claude routes them to Linear or Notion in the background.
 
 See the main README for OpenClaw setup notes.
